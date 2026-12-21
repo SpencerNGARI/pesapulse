@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import urllib.request
 from pathlib import Path
 from typing import Any
 
@@ -10,6 +11,7 @@ import streamlit as st
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
+DB_URL = "https://github.com/SpencerNGARI/pesapulse/releases/download/v1.0/pesapulse.duckdb"
 
 
 def warehouse_path() -> Path:
@@ -24,7 +26,8 @@ def warehouse_path() -> Path:
 def get_connection(path: str) -> duckdb.DuckDBPyConnection:
     db_path = Path(path)
     if not db_path.exists():
-        raise FileNotFoundError(f"DuckDB warehouse not found: {db_path}")
+        db_path.parent.mkdir(parents=True, exist_ok=True)
+        urllib.request.urlretrieve(DB_URL, db_path)
     return duckdb.connect(str(db_path), read_only=True)
 
 
