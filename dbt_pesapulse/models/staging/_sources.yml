@@ -1,0 +1,21 @@
+version: 2
+
+sources:
+  - name: raw_fintech
+    schema: main
+    tables:
+      - name: raw_customers
+      - name: raw_transactions
+        columns:
+          - name: customer_id
+            tests:
+              - no_orphan_customer
+          - name: txn_id
+            tests:
+              - not_null
+              - unique
+          - name: gross_fee_kes
+            tests:
+              - non_negative
+      - name: raw_loans
+      - name: raw_support_events

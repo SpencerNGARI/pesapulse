@@ -1,0 +1,89 @@
+version: 2
+
+models:
+  - name: dim_customers
+    columns:
+      - name: customer_id
+        tests: [not_null, unique]
+      - name: account_tier
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['Individual', 'SME Merchant']
+      - name: kyc_status
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['Verified', 'Pending', 'Basic']
+      - name: county_region
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['Nairobi Metro', 'Mombasa/Coast', 'Kiambu', 'Nakuru', 'Kisumu', 'Other']
+      - name: acquisition_channel
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['Agent', 'App', 'USSD']
+  - name: fct_transactions
+    columns:
+      - name: txn_id
+        tests: [not_null, unique]
+      - name: customer_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_id
+      - name: txn_type
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['Cash-In', 'Cash-Out', 'P2P Transfer', 'Bill Pay', 'Merchant Till']
+      - name: status
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['Success', 'Failed']
+      - name: gross_fee_kes
+        tests: [not_null, non_negative]
+      - name: net_revenue_kes
+        tests: [not_null, non_negative]
+  - name: fct_credit_loans
+    columns:
+      - name: loan_id
+        tests: [not_null, unique]
+      - name: customer_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_id
+      - name: default_flag
+        tests:
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+  - name: fct_support_events
+    columns:
+      - name: ticket_id
+        tests: [not_null, unique]
+      - name: customer_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_id
+      - name: issue_category
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['Failed Reversal', 'PIN Reset', 'Delayed Settlement']
+  - name: mart_cohort_retention
+  - name: mart_customer_features
+    columns:
+      - name: customer_id
+        tests: [not_null, unique]
