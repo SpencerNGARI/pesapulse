@@ -5,6 +5,9 @@ data/interim/*
 data/warehouse/*.duckdb
 __pycache__/
 *.py[cod]
+*.egg-info/
+build/
+dist/
 dbt_pesapulse/profiles.yml
 dbt_pesapulse/dbt_packages/
 dbt_pesapulse/target/
